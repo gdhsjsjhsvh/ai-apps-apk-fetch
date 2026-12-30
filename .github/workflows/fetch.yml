@@ -1,0 +1,41 @@
+name: fetch-apks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install apkeep
+        run: |
+          curl -sSL --retry 3 -o /usr/local/bin/apkeep https://github.com/EFForg/apkeep/releases/download/1.1.0/apkeep-x86_64-unknown-linux-gnu
+          chmod +x /usr/local/bin/apkeep
+          apkeep --version
+
+      - name: Download APKs
+        run: |
+          mkdir -p out
+          cd out
+          for pkg in com.google.android.apps.bard com.openai.chatgpt com.anthropic.claude; do
+            echo "== $pkg"
+            apkeep -a "$pkg" -d apk-pure -o "acknowledge_dangers=true" . || echo "FAILED $pkg"
+          done
+          ls -la
+          sha256sum * > SHA256SUMS.txt || true
+          cat SHA256SUMS.txt || true
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-1
+          name: "AI apps APK - Gemini ChatGPT Claude"
+          body: "Fetched from APKPure (${{ github.run_started_at }})"
+          files: out/*

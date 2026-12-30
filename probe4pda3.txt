@@ -1,0 +1,68 @@
+=== https://4pda.to/forum/dl/post/36860463/Claude%201.261225.19.apks
+res: 404 1396 text/html; charset=windows-1251
+HTTP/2 404 
+date: Wed, 30 Dec 2026 06:16:10 GMT
+content-type: text/html; charset=windows-1251
+cache-control: private, no-cache, must-revalidate
+content-encoding: gzip
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+pragma: no-cache
+server: cloudflare
+x-frame-options: sameorigin
+vary: accept-encoding
+strict-transport-security: max-age=2592000; preload
+cf-cache-status: BYPASS
+cf-ray: a71eea09cacc102a-MSP
+
+TEXT:  4PDA Ой! Ошибка 404. Запрашиваемая информация не существует, перемещена или удалена. Для поиска необходимой информации, Вы можете посетить: Сайт | Форум &copy; 2005-2026, &laquo;4PDA&raquo;. 4PDA&reg; - зарегистрированный товарный знак. 
+=== https://4pda.to/forum/dl/post/36860463/Claude+1.261225.19.apks
+res: 404 1393 text/html; charset=windows-1251
+HTTP/2 404 
+date: Wed, 30 Dec 2026 06:16:11 GMT
+content-type: text/html; charset=windows-1251
+cache-control: private, no-cache, must-revalidate
+content-encoding: gzip
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+pragma: no-cache
+server: cloudflare
+x-frame-options: sameorigin
+cf-cache-status: BYPASS
+strict-transport-security: max-age=2592000; preload
+vary: accept-encoding
+cf-ray: a71eea0b88c60640-MSP
+
+TEXT:  4PDA Ой! Ошибка 404. Запрашиваемая информация не существует, перемещена или удалена. Для поиска необходимой информации, Вы можете посетить: Сайт | Форум &copy; 2005-2026, &laquo;4PDA&raquo;. 4PDA&reg; - зарегистрированный товарный знак. 
+=== https://4pda.to/forum/index.php?act=attach&type=post&id=36860463
+res: 404 1386 text/html; charset=windows-1251
+HTTP/2 404 
+date: Wed, 30 Dec 2026 06:16:11 GMT
+content-type: text/html; charset=windows-1251
+cache-control: private, no-cache, must-revalidate
+content-encoding: gzip
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+pragma: no-cache
+server: cloudflare
+x-frame-options: sameorigin
+vary: accept-encoding
+strict-transport-security: max-age=2592000; preload
+cf-cache-status: BYPASS
+cf-ray: a71eea0edd02a1bb-MSP
+
+TEXT:  4PDA Ой! Ошибка 404. Запрашиваемая информация не существует, перемещена или удалена. Для поиска необходимой информации, Вы можете посетить: Сайт | Форум &copy; 2005-2026, &laquo;4PDA&raquo;. 4PDA&reg; - зарегистрированный товарный знак. 
+=== https://4pda.to/forum/index.php?act=attach&type=post&id=36860463&name=Claude+1.261225.19.apks
+res: 404 1410 text/html; charset=windows-1251
+HTTP/2 404 
+date: Wed, 30 Dec 2026 06:16:11 GMT
+content-type: text/html; charset=windows-1251
+cache-control: private, no-cache, must-revalidate
+content-encoding: gzip
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+pragma: no-cache
+server: cloudflare
+x-frame-options: sameorigin
+vary: accept-encoding
+strict-transport-security: max-age=2592000; preload
+cf-cache-status: BYPASS
+cf-ray: a71eea1088998569-MSP
+
+TEXT:  4PDA Ой! Ошибка 404. Запрашиваемая информация не существует, перемещена или удалена. Для поиска необходимой информации, Вы можете посетить: Сайт | Форум &copy; 2005-2026, &laquo;4PDA&raquo;. 4PDA&reg; - зарегистрированный товарный знак. 

@@ -7,24 +7,40 @@ on:
       - .github/workflows/debug.yml
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   dbg:
     runs-on: ubuntu-latest
     steps:
-      - name: Query pureapk API
+      - uses: actions/checkout@v4
+
+      - name: Run diagnostics
         run: |
-          for p in com.anthropic.claude com.openai.chatgpt com.google.android.apps.bard; do
-            echo "=== $p"
-            curl -s -o /tmp/$p.json -w "HTTP %{http_code} size %{size_download}\n" \
-              -H "x-cv: 3172501" -H "x-sv: 29" -H "x-abis: arm64-v8a,armeabi-v7a,armeabi,x86,x86_64" -H "x-gp: 1" \
-              -A "Mozilla/5.0" \
-              "https://api.pureapk.com/m/v3/cms/app_version?hl=en-US&package_name=$p" || true
-            head -c 2000 /tmp/$p.json; echo
-          done
-      - name: List claude versions via apkeep
+          {
+            for p in com.anthropic.claude com.openai.chatgpt com.google.android.apps.bard; do
+              echo "=== $p"
+              curl -s -o /tmp/$p.json -w "HTTP %{http_code} size %{size_download}\n" \
+                -H "x-cv: 3172501" -H "x-sv: 29" -H "x-abis: arm64-v8a,armeabi-v7a,armeabi,x86,x86_64" -H "x-gp: 1" \
+                -A "Mozilla/5.0" \
+                "https://api.pureapk.com/m/v3/cms/app_version?hl=en-US&package_name=$p" || true
+              head -c 3000 /tmp/$p.json; echo
+            done
+            echo "=== apkeep list versions"
+            curl -sSL --retry 3 -o /usr/local/bin/apkeep https://github.com/EFForg/apkeep/releases/download/1.1.0/apkeep-x86_64-unknown-linux-gnu
+            chmod +x /usr/local/bin/apkeep
+            for p in com.anthropic.claude com.openai.chatgpt com.google.android.apps.bard; do
+              echo "--- $p"
+              apkeep -l -a $p -d apk-pure 2>&1 | head -c 2000 || true
+            done
+          } > debug_out.txt 2>&1 || true
+          wc -c debug_out.txt
+
+      - name: Commit output
         run: |
-          curl -sSL --retry 3 -o /usr/local/bin/apkeep https://github.com/EFForg/apkeep/releases/download/1.1.0/apkeep-x86_64-unknown-linux-gnu
-          chmod +x /usr/local/bin/apkeep
-          apkeep -l -a com.anthropic.claude -d apk-pure || true
-          apkeep -l -a com.openai.chatgpt -d apk-pure || true
-          apkeep -l -a com.google.android.apps.bard -d apk-pure || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add debug_out.txt
+          git commit -m "debug output" || true
+          git push

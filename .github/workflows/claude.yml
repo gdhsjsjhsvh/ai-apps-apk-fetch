@@ -1,0 +1,35 @@
+name: claude-probe
+on:
+  push:
+    paths:
+      - '.github/workflows/claude.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe captain-droid
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          OUT=cd_probe.txt
+          : > $OUT
+          for u in "https://captain-droid.com/en/apps/productivity/claude-by-anthropic/attachment/com-anthropic-claude_26111319-xapk/" "https://captain-droid.com/en/apps/productivity/claude-by-anthropic/attachment/com-anthropic-claude_26122519-xapk/" "https://captain-droid.com/en/apps/productivity/claude-by-anthropic/"; do
+            echo "=== $u" >> $OUT
+            code=$(curl -sL --compressed -m 40 -A "$UA" -H "Accept-Language: en-US,en;q=0.9" -o page.html -w "%{http_code} %{size_download}" "$u")
+            echo "code: $code" >> $OUT
+            head -c 200 page.html >> $OUT; echo >> $OUT
+            grep -oiE 'href="[^"]*(download|\.xapk|\.apk)[^"]*"' page.html | sort -u | head -30 >> $OUT
+            grep -oiE 'https?://[^" ]*\.(xapk|apk)[^" ]*' page.html | sort -u | head -30 >> $OUT
+          done
+          code=$(curl -sL -m 60 "https://r.jina.ai/https://captain-droid.com/en/apps/productivity/claude-by-anthropic/attachment/com-anthropic-claude_26111319-xapk/" -o jina.txt -w "%{http_code} %{size_download}")
+          echo "jina: $code" >> $OUT
+          head -c 2000 jina.txt >> $OUT
+          grep -oiE '\[[^]]*[Dd]ownload[^]]*\]\([^)]*\)' jina.txt | head -10 >> $OUT
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add cd_probe.txt
+          git commit -m "probe captain-droid" || true
+          git push || true

@@ -1,0 +1,30 @@
+name: debug-pureapk
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/debug.yml
+  workflow_dispatch:
+
+jobs:
+  dbg:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query pureapk API
+        run: |
+          for p in com.anthropic.claude com.openai.chatgpt com.google.android.apps.bard; do
+            echo "=== $p"
+            curl -s -o /tmp/$p.json -w "HTTP %{http_code} size %{size_download}\n" \
+              -H "x-cv: 3172501" -H "x-sv: 29" -H "x-abis: arm64-v8a,armeabi-v7a,armeabi,x86,x86_64" -H "x-gp: 1" \
+              -A "Mozilla/5.0" \
+              "https://api.pureapk.com/m/v3/cms/app_version?hl=en-US&package_name=$p" || true
+            head -c 2000 /tmp/$p.json; echo
+          done
+      - name: List claude versions via apkeep
+        run: |
+          curl -sSL --retry 3 -o /usr/local/bin/apkeep https://github.com/EFForg/apkeep/releases/download/1.1.0/apkeep-x86_64-unknown-linux-gnu
+          chmod +x /usr/local/bin/apkeep
+          apkeep -l -a com.anthropic.claude -d apk-pure || true
+          apkeep -l -a com.openai.chatgpt -d apk-pure || true
+          apkeep -l -a com.google.android.apps.bard -d apk-pure || true

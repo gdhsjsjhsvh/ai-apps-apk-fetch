@@ -1,0 +1,41 @@
+name: probe4pda3
+on:
+  push:
+    paths:
+      - '.github/workflows/probe4pda3.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          : > probe4pda3.txt
+          for u in "https://4pda.to/forum/dl/post/36860463/Claude%201.261225.19.apks" "https://4pda.to/forum/dl/post/36860463/Claude+1.261225.19.apks" "https://4pda.to/forum/index.php?act=attach&type=post&id=36860463" "https://4pda.to/forum/index.php?act=attach&type=post&id=36860463&name=Claude+1.261225.19.apks"; do
+            echo "=== $u" >> probe4pda3.txt
+            code=$(curl -sL --compressed -A "$UA" -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "Accept-Language: ru,en;q=0.9" -e "https://4pda.to/forum/index.php?showtopic=1091891" -D hdr.txt -o resp.bin -w "%{http_code} %{size_download} %{content_type}" "$u")
+            echo "res: $code" >> probe4pda3.txt
+            head -20 hdr.txt >> probe4pda3.txt
+            python3 - <<'EOF'
+          import re
+          r=open('resp.bin','rb').read()
+          try:
+              s=r.decode('cp1251','ignore')
+          except Exception:
+              s=r.decode('utf-8','ignore')
+          s=re.sub(r'<script.*?</script>','',s,flags=re.S)
+          s=re.sub(r'<style.*?</style>','',s,flags=re.S)
+          s=re.sub(r'<[^>]+>',' ',s)
+          s=re.sub(r'\s+',' ',s)
+          open('probe4pda3.txt','a').write('TEXT: '+s[:800]+'\n')
+          EOF
+          done
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add probe4pda3.txt
+          git commit -m "probe4pda3" || true
+          git push || true

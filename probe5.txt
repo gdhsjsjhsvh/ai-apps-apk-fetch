@@ -1,0 +1,14 @@
+=== aptoide api
+code 200 158
+curlrc 0
+count 0
+=== https://www.apkmonk.com/app/com.anthropic.claude/
+code: 000 0 rc=6
+=== https://claude-by-anthropic.en.uptodown.com/android
+code: 404 9816 rc=0
+=== https://apkpure.com/claude-by-anthropic/com.anthropic.claude
+code: 403 2811 rc=0
+=== https://apk.support/app/com.anthropic.claude
+code: 000 0 rc=6
+=== https://apkfab.com/claude-by-anthropic/com.anthropic.claude
+code: 403 2740 rc=0

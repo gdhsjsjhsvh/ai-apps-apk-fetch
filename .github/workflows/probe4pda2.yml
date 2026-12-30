@@ -1,0 +1,41 @@
+name: probe4pda2
+on:
+  push:
+    paths:
+      - '.github/workflows/probe4pda2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          curl -sL -c cookies.txt -b cookies.txt -A "$UA" "https://4pda.to/forum/index.php?showtopic=1091891&view=findpost&p=146685661" -o post.html
+          python3 - <<'EOF'
+          h=open('post.html',errors='ignore').read()
+          i=h.find('36860463')
+          out=open('probe4pda2.txt','w')
+          out.write(h[max(0,i-2000):i+1000])
+          out.write('\n\n=====DL RESPONSE=====\n')
+          EOF
+          code=$(curl -sL -c cookies.txt -b cookies.txt -A "$UA" -e "https://4pda.to/forum/index.php?showtopic=1091891&view=findpost&p=146685661" -D headers.txt -o resp.html -w "%{http_code} %{size_download}" "https://4pda.to/forum/dl/post/36860463/Claude+1.261225.19.apks")
+          echo "$code" >> probe4pda2.txt
+          head -30 headers.txt >> probe4pda2.txt
+          python3 - <<'EOF'
+          import re
+          r=open('resp.html',errors='ignore').read()
+          t=re.search(r'<title>(.*?)</title>', r, re.S)
+          open('probe4pda2.txt','a').write('\nTITLE: '+ (t.group(1) if t else 'none')+'\n')
+          body=re.sub(r'<[^>]+>',' ',r)
+          body=re.sub(r'\s+',' ',body)
+          open('probe4pda2.txt','a').write(body[:1000]+'\n')
+          EOF
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add probe4pda2.txt
+          git commit -m "probe4pda2" || true
+          git push || true

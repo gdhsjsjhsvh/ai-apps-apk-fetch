@@ -1,0 +1,42 @@
+name: probe5
+on:
+  push:
+    paths:
+      - '.github/workflows/probe5.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          : > probe5.txt
+          echo "=== aptoide api" >> probe5.txt
+          curl -sL --compressed -m 40 -A "$UA" "https://ws75.aptoide.com/api/7/apps/search?query=com.anthropic.claude&limit=10" -o apo.json -w "code %{http_code} %{size_download}\n" >> probe5.txt
+          python3 - <<'EOF' >> probe5.txt
+          import json
+          try:
+              d=json.load(open('apo.json'))
+              lst=d.get('responses',{}).get('list',[])
+              print('count', len(lst))
+              for it in lst[:10]:
+                  f=it.get('file') or {}
+                  print(it.get('package'), '|', it.get('name'), '|', it.get('vername'), '|', it.get('vercode'), '|', (f.get('path') or '')[:200], '|', f.get('md5sum'), '|', f.get('filesize'))
+          except Exception as e:
+              print('err', e)
+          EOF
+          for u in "https://www.apkmonk.com/app/com.anthropic.claude/" "https://claude-by-anthropic.en.uptodown.com/android" "https://apkpure.com/claude-by-anthropic/com.anthropic.claude" "https://apk.support/app/com.anthropic.claude" "https://apkfab.com/claude-by-anthropic/com.anthropic.claude"; do
+            echo "=== $u" >> probe5.txt
+            code=$(curl -sL --compressed -m 40 -A "$UA" -o page.html -w "%{http_code} %{size_download}" "$u")
+            echo "code: $code" >> probe5.txt
+            grep -oiE 'https?://[^"<> ]*(download|\.apk|\.xapk|d\.apkmonk|fdroid)[^"<> ]*' page.html | sort -u | head -15 >> probe5.txt
+          done
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add probe5.txt
+          git commit -m "probe5" || true
+          git push || true

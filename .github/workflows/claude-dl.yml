@@ -1,0 +1,33 @@
+name: claude-dl
+on:
+  push:
+    paths:
+      - '.github/workflows/claude-dl.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  dl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          curl -sL -c cookies.txt -b cookies.txt -A "$UA" "https://4pda.to/forum/index.php?showtopic=1091891&view=findpost&p=146685661" -o post.html
+          code=$(curl -sL -A "$UA" -e "https://4pda.to/forum/index.php?showtopic=1091891" -c cookies.txt -b cookies.txt -o "Claude_1.261225.19.apks" -w "%{http_code} %{size_download} %{url_effective}" "https://4pda.to/forum/dl/post/36860463/Claude+1.261225.19.apks")
+          echo "dl: $code" > claude_info.txt
+          file "Claude_1.261225.19.apks" >> claude_info.txt
+          ls -la >> claude_info.txt
+          sha256sum "Claude_1.261225.19.apks" >> claude_info.txt
+          unzip -l "Claude_1.261225.19.apks" | head -40 >> claude_info.txt
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add claude_info.txt
+          git commit -m "claude dl info" || true
+          git push || true
+      - name: release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-2
+          files: Claude_1.261225.19.apks
